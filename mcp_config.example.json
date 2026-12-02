@@ -1,0 +1,23 @@
+{
+  "mcpServers": {
+    "voice-coach": {
+      "command": "<PLUGIN_DIR>/.venv/Scripts/python.exe",
+      "args": [
+        "<PLUGIN_DIR>/server/main.py",
+        "--data-dir",
+        "<PLUGIN_DIR>/data"
+      ],
+      "tools": {
+        "speak_bilingual": {
+          "eager": true
+        },
+        "get_latest_recording": {
+          "eager": true
+        },
+        "open_voice_studio": {
+          "eager": true
+        }
+      }
+    }
+  }
+}

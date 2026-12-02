@@ -1,0 +1,12 @@
+{
+  "name": "voice-coach",
+  "displayName": "Voice Coach",
+  "version": "1.0.0",
+  "description": "Interactive American English voice coach MCP App: bilingual speech playback cards (Edge TTS) and one-click local microphone recording for pronunciation feedback.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Start an American English daily conversation with bilingual voice cards",
+    "Open the Voice Coach studio panel so I can record and send voice replies",
+    "Practice a US tech job interview with pronunciation feedback"
+  ]
+}

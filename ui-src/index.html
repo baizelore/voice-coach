@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Voice Coach</title>
+  <style>
+    :root {
+      --bg-1: var(--color-background-primary, #ffffff);
+      --bg-2: var(--color-background-secondary, #f6f8fa);
+      --bg-3: var(--color-background-tertiary, #eef2f6);
+      --fg-1: var(--color-text-primary, #17191c);
+      --fg-2: var(--color-text-secondary, #5a6370);
+      --fg-3: var(--color-text-tertiary, #848f9c);
+      --border: var(--color-border-primary, rgba(120, 130, 145, 0.24));
+      --accent: #3b82f6;
+      --accent-soft: rgba(59, 130, 246, 0.12);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.12);
+      --success: #10b981;
+      --warn-bg: rgba(245, 158, 11, 0.11);
+      --warn-border: rgba(245, 158, 11, 0.35);
+      --font: var(--font-sans, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif);
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      color: var(--fg-1);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #root {
+      padding: 4px;
+    }
+
+    .card {
+      background: var(--bg-1);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .play-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    .play-btn:hover { opacity: 0.92; transform: scale(1.03); }
+    .play-btn:active { transform: scale(0.97); }
+    .play-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .player-track {
+      flex: 1;
+      min-width: 140px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .player-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--fg-2);
+      gap: 8px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    input[type="range"].seek {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 4px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .time-label {
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      color: var(--fg-3);
+      min-width: 68px;
+      text-align: right;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pill-btn, .voice-select {
+      font-family: inherit;
+      font-size: 12px;
+      color: var(--fg-1);
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 8px;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .pill-btn:hover, .voice-select:hover {
+      background: var(--bg-3);
+    }
+
+    .pill-btn.active {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .en-text {
+      font-size: 15.5px;
+      font-weight: 500;
+      color: var(--fg-1);
+      line-height: 1.65;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+    }
+
+    .subtitle-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .subtitle-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--fg-2);
+    }
+
+    .zh-text {
+      font-size: 13.5px;
+      color: var(--fg-2);
+      line-height: 1.6;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--bg-2);
+      border-left: 3px solid var(--accent);
+    }
+
+    .zh-text.hidden {
+      display: none;
+    }
+
+    .feedback-box {
+      font-size: 13px;
+      line-height: 1.55;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--fg-1);
+    }
+
+    .feedback-title {
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--fg-1);
+    }
+
+    .expr-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .expr-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+    }
+
+    .expr-en { font-weight: 600; color: var(--fg-1); }
+    .expr-zh { color: var(--fg-2); }
+
+    .reply-bar {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .reply-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rec-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      color: #ffffff;
+      background: var(--accent);
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+
+    .rec-btn:hover { opacity: 0.92; }
+    .rec-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .rec-btn.recording {
+      background: var(--danger);
+      animation: pulse 1.3s ease-in-out infinite;
+    }
+
+    .rec-btn.send {
+      background: var(--success);
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+    }
+
+    .rec-timer {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--danger);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: var(--fg-2);
+      cursor: pointer;
+      margin-left: auto;
+      user-select: none;
+    }
+
+    .preview-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .preview-box audio {
+      height: 32px;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    .status-line {
+      font-size: 12px;
+      color: var(--fg-2);
+    }
+
+    .status-line.error {
+      color: var(--danger);
+    }
+
+    .studio-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .studio-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .history-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .history-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .mini-play {
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mini-play:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .loading-state {
+      padding: 18px;
+      text-align: center;
+      color: var(--fg-2);
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div id="root">
+    <div class="card loading-state">正在准备美式英语语音卡片...</div>
+  </div>
+  <!-- INLINE_SCRIPT -->
+</body>
+</html>
